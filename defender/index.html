@@ -3207,7 +3207,8 @@ const EMIT_ATK = { bluey: [.62, .1], bramble: [.78, .3], bumble: [.97, .72], chr
 const ATK_K = { bramble: 1.22, bumble: 1.17, dusty: 1.18, goldie: 1.17, luna: 1.07, nilla: 1.5, prickles: 1.09, puddles: 1.17, scuttle: 1.06, shelly: 1.07 };
 // attack poses load for the team when a match starts (startGame)
 // a friend shows its attack drawing through the middle of a move, and while its tongue (or anything else it holds out) is still out
-const PRE_ART = new Set(['hopper']); /* friends with a drawn wind-up frame (pet_<id>_pre.webp): a trial on Hopper */
+const PRE_K = {bluey: 0.9, bramble: 0.75, bumble: 0.99, chroma: 0.78, coco: 0.9, dot: 1.04, dusty: 1.01, echo: 0.99, frost: 0.98, gizmo: 0.94, inky: 0.87, jelly: 1.02, luna: 1.16, nilla: 1.02, pinch: 0.93, pip: 0.87, prickles: 0.96, puddles: 1.2, rosie: 1.16, scuttle: 0.94, shelly: 0.86, sol: 1.02, sparky: 0.97, uni: 0.91, webster: 0.84, wiggles: 0.94, hopper: 0.89}; /* friends with a drawn wind-up frame (pet_<id>_pre.webp), and how tall to draw it against the standing pose so the body keeps its size. Goldie has none: hers lost the bowl. */
+const PRE_ART = new Set(Object.keys(PRE_K));
 function atkPose(m) { const a = m.anim, p = a ? a.t / a.dur : 0; return EMIT_ATK[m.id] && ready(art('pet_' + m.id + '_atk')) && ((a && p > .2 && p < .82) || m.holdAtk > G.t); }
 function mouth(m) { if (atkPose(m)) { const E = EMIT_ATK[m.id], h = (PET_H[m.id] || 48) * (ATK_K[m.id] || 1), o = m.drawn || { x: m.x, y: m.y + 4 - (m.z || 0) }; return { x: o.x + m.face * (E[0] - .5) * h, y: o.y - h + E[1] * h }; }
   const E = EMIT[m.id] || [.8, .45], h = PET_H[m.id] || 48, o = m.drawn || { x: m.x, y: m.y + 4 - (m.z || 0) }; return { x: o.x + m.face * (E[0] - .5) * h, y: o.y - h + E[1] * h }; }
@@ -4008,7 +4009,7 @@ function drawCompanionAt(c, id, x, y, s, face, t, opts = {}) {
     c.restore(); c.restore(); return;
   }
   const atk = opts.atk && art('pet_' + id + '_atk'), pre = !opts.atk && opts.held != null && opts.held < .22 && PRE_ART.has(id) && art('pet_' + id + '_pre');
-  if (ready(pre)) { const h = (PET_H[id] || 48) * .92, w = h * pre.naturalWidth / pre.naturalHeight; c.drawImage(unplate(pre), -w / 2, -h, w, h); } /* a drawn wind-up frame, where a friend has one */
+  if (ready(pre)) { const h = (PET_H[id] || 48) * (PRE_K[id] || .92), w = h * pre.naturalWidth / pre.naturalHeight; c.drawImage(unplate(pre), -w / 2, -h, w, h); } /* a drawn wind-up frame, where a friend has one */
   else if (ready(atk)) { const h = (PET_H[id] || 48) * (ATK_K[id] || 1); c.drawImage(unplate(atk), -h / 2, -h, h, h); }
   else if (ready(png)) { const h = PET_H[id] || 48, w = h * png.naturalWidth / png.naturalHeight; c.drawImage(unplate(png), -w / 2, -h + bob * .3, w, h); }
   else switch (id) {
