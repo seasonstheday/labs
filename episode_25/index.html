@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why, Dad? The Tilt Lab</title>
+<meta name="description" content="Two small games from the Backyard Library episode Why Is It Cold in Winter: tip the Earth and watch the hours of daylight change month by month, then guess how far one sunbeam spreads when the sun sits low.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Patrick+Hand&display=swap">
+<style>
+  :root {
+    --paper: #f1e4c8; --paper-2: #e3d2ad; --ink: #3a2c20; --muted: #8b6d4b; --card: #fbf3df;
+    --teal: #20525c; --gold: #ecb23c; --red: #cb382e; --green: #4f8a5b; --water: #5c8cbe; --line: #cdb98f;
+    --spark: #9fe0ff; --hot: #c44c3c;
+    --shadow: 0 10px 0 -4px rgba(58,44,32,.25), 0 14px 30px rgba(58,44,32,.22);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { color-scheme: dark; --paper: #1b1611; --paper-2: #2a2219; --ink: #f1e6cc; --muted: #a8926e; --card: #272019; --teal: #6fb1be; --red: #e25a4f; --green: #7cc08a; --water: #7fa6e0; --line: #4a3f2e; --shadow: 0 10px 0 -4px rgba(0,0,0,.4), 0 14px 30px rgba(0,0,0,.5); }
+  }
+  :root[data-theme="dark"] { color-scheme: dark; --paper: #1b1611; --paper-2: #2a2219; --ink: #f1e6cc; --muted: #a8926e; --card: #272019; --teal: #6fb1be; --red: #e25a4f; --green: #7cc08a; --water: #7fa6e0; --line: #4a3f2e; --shadow: 0 10px 0 -4px rgba(0,0,0,.4), 0 14px 30px rgba(0,0,0,.5); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: var(--paper); color: var(--ink); font: 17px/1.5 Georgia, "Times New Roman", serif; padding-inline: 14px; padding-block: 14px 40px; overflow-x: hidden; margin: 0; }
+  main { max-width: 980px; margin: 0 auto; position: relative; }
+  .display { font-family: "Fredoka", "Arial Rounded MT Bold", Arial, sans-serif; font-weight: 700; }
+  .hand { font-family: "Patrick Hand", "Segoe Print", cursive; }
+  .motes { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .mote { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--spark); opacity: 0; animation: twinkle ease-in-out infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: 0; transform: translateY(0); } 50% { opacity: .5; transform: translateY(-14px); } }
+  main > * { position: relative; z-index: 1; }
+  [hidden] { display: none !important; }
+  .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--paper-2); box-shadow: var(--shadow); border: 4px solid #3a2c20; user-select: none; -webkit-user-select: none; }
+  .stage > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity .6s; }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(10,8,20,.35) 100%); pointer-events: none; }
+  .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .topbar .spacer { flex: 1; }
+  .eyebrow { font: 700 11px/1.2 Arial, Helvetica, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+  #title .stage { aspect-ratio: 16 / 8; }
+  .hero-title { position: absolute; left: 4%; top: 7%; color: #fff; font-size: clamp(38px, 8vw, 92px); line-height: .95; text-shadow: 0 4px 0 #3a2c20, 0 10px 24px rgba(0,0,0,.35); animation: bounceIn .8s cubic-bezier(.2,1.4,.4,1) both; }
+  .hero-sub { position: absolute; left: 4.5%; top: 44%; color: #fff; font-size: clamp(16px, 2.6vw, 26px); text-shadow: 0 2px 0 #3a2c20, 0 6px 14px rgba(0,0,0,.4); max-width: 46%; }
+  .hero-btns { position: absolute; left: 4%; bottom: 7%; display: flex; gap: 12px; flex-wrap: wrap; }
+  .stickers { position: absolute; right: 3%; top: 5%; display: flex; gap: 8px; }
+  .stickers img { height: 72px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); animation: pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .stickers img.locked { filter: grayscale(1) opacity(.35); animation: none; }
+  .btn { font: 700 20px/1 "Fredoka", Arial, sans-serif; color: #3a2c20; background: var(--gold); border: 3px solid #3a2c20; border-radius: 14px; padding: 12px 18px; cursor: pointer; box-shadow: 0 5px 0 #3a2c20; transition: transform .08s, box-shadow .08s; display: inline-flex; align-items: center; gap: 10px; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #3a2c20; }
+  .btn.ghost { background: var(--card); color: var(--ink); } .btn.teal { background: var(--teal); color: #fff; } .btn.red { background: var(--red); color: #fff; } .btn.green { background: var(--green); color: #fff; } .btn.small { font-size: 16px; padding: 8px 12px; }
+  .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+  .btn:focus-visible { outline: 3px solid var(--water); outline-offset: 3px; }
+  .bubble { position: absolute; background: var(--card); color: var(--ink); border: 3px solid #3a2c20; border-radius: 16px; padding: 10px 14px; font: 400 clamp(14px, 2.2vw, 22px)/1.25 "Patrick Hand", cursive; max-width: 46%; box-shadow: var(--shadow); animation: pop .35s cubic-bezier(.2,1.5,.4,1) both; z-index: 6; pointer-events: none; }
+  .bubble::after { content: ""; position: absolute; right: -14px; bottom: 18px; border: 10px solid transparent; border-left-color: #3a2c20; }
+  .pop-text { position: absolute; font-size: clamp(22px, 4.4vw, 50px); color: #fff; text-shadow: 0 4px 0 #3a2c20, 0 8px 16px rgba(0,0,0,.4); pointer-events: none; animation: punch .9s cubic-bezier(.2,1.6,.4,1) both; z-index: 7; white-space: nowrap; }
+  .pop-text.bad { color: #ffd0c8; }
+  @keyframes punch { 0% { transform: scale(.2) rotate(-8deg); opacity: 0; } 60% { transform: scale(1.15) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes bounceIn { from { transform: translateY(-40px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+  .wobble { animation: wob .5s ease-in-out infinite; } @keyframes wob { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  .status { font: 400 22px/1.3 "Patrick Hand", cursive; margin-top: 10px; min-height: 1.4em; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+  .confetti i { position: absolute; width: 10px; height: 14px; animation: fall 1.6s ease-in forwards; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(70vh) rotate(540deg); opacity: 0; } }
+  .results { position: absolute; inset: 6%; background: var(--card); color: var(--ink); border: 4px solid #3a2c20; border-radius: 18px; padding: 18px 22px; box-shadow: var(--shadow); animation: bounceIn .6s cubic-bezier(.2,1.4,.4,1) both; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; overflow: auto; z-index: 9; }
+  .results h3 { margin: 0 0 6px; font: 700 clamp(20px, 4vw, 34px)/1.1 "Fredoka", Arial, sans-serif; }
+  .results p { margin: 4px 0; font-size: clamp(13px, 2vw, 18px); }
+  .results img { height: clamp(80px, 18vw, 170px); filter: drop-shadow(0 6px 8px rgba(0,0,0,.3)); animation: pop .6s .3s cubic-bezier(.2,1.6,.4,1) both; }
+  .pill { position: absolute; font: 700 clamp(12px, 2.2vw, 20px)/1 "Fredoka", Arial, sans-serif; color: #fff; background: rgba(20,16,30,.8); padding: 7px 12px; border-radius: 999px; z-index: 5; pointer-events: none; }
+  .controls { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; margin-top: 12px; }
+  .controls label { font: 400 20px/1.2 "Patrick Hand", cursive; display: block; }
+  input[type=range] { width: 100%; accent-color: #cb6a2e; height: 28px; }
+  footer { margin-top: 22px; font-size: 14px; color: var(--muted); border-top: 2px solid var(--line); padding-top: 10px; }
+  /* the Tilt Lab */
+  .sky { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 40%, #1b2f66 0%, #0b1433 55%, #050a1c 100%); }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #title .earth { position: absolute; right: 24%; top: 12%; width: 30%; aspect-ratio: 1; border-radius: 50%; transform: rotate(23deg);
+    background: radial-gradient(circle at 32% 34%, #7fc4f2 0%, #2f7fc8 38%, #123a78 72%, #061534 100%); box-shadow: -18px 0 60px rgba(255, 214, 110, .35); }
+  #title .earth::before { content: ""; position: absolute; left: 49%; top: -18%; bottom: -18%; width: 2%; background: #fff; border-radius: 4px; opacity: .9; }
+  #title .earth::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(90deg, rgba(0,0,0,0) 46%, rgba(2, 6, 22, .78) 62%); transform: rotate(-23deg); }
+  .dad { position: absolute; right: 2%; bottom: 0; height: 62%; z-index: 4; animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+  .dad.small { height: 34%; right: 1%; }
+  .dad.cheer { animation: cheer .5s ease-in-out 3; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-2.2%) rotate(1.5deg); } }
+  @keyframes cheer { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-9%) scale(1.06); } }
+  .badge { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; background: var(--card); border: 4px solid #3a2c20; box-shadow: 0 4px 0 #3a2c20; }
+  .badge.locked { filter: grayscale(1) opacity(.35); }
+  .choices { display: flex; gap: 10px; flex-wrap: wrap; }
+  .choices .btn { min-width: 84px; }
+  .mission { font: 400 22px/1.25 "Patrick Hand", cursive; }
+  .mission b { font-family: "Fredoka", Arial, sans-serif; }
+  @media (max-width: 560px) { #title .stage { aspect-ratio: 4 / 3; } .hero-title { font-size: 36px; top: 5%; } .hero-btns { flex-direction: column; gap: 6px; bottom: 5%; } .hero-sub { display: none; } .bubble { max-width: 60%; font-size: 13px; padding: 6px 9px; } .btn { font-size: 17px; padding: 10px 13px; } .controls { grid-template-columns: 1fr; } .badge { width: 46px; height: 46px; font-size: 22px; } .dad { height: 46%; } }
+</style>
+
+<div class="motes" id="motes" aria-hidden="true"></div>
+<main>
+  <div class="topbar">
+    <span class="eyebrow">The Backyard Library · Why, Dad? · Episode 25</span>
+    <span class="spacer"></span>
+    <button class="btn ghost small" id="home" type="button" hidden>⌂ Title</button>
+    <button class="btn ghost small" id="mute" type="button" aria-pressed="false">🔔 sound</button>
+  </div>
+
+  <section class="screen" id="title">
+    <div class="stage">
+      <div class="sky"></div>
+      <div class="earth" aria-hidden="true"></div>
+      <div class="hero-title display">The<br>Tilt Lab</div>
+      <div class="hero-sub hand">Tip the Earth and watch the days change. Then guess how far one sunbeam spreads.</div>
+      <div class="stickers" id="stickers" aria-label="Badges earned"></div>
+      <img class="dad" src="assets/mascot_wave.png" alt="">
+      <div class="hero-btns">
+        <button class="btn" id="play1" type="button">🌍 Tilt the Earth</button>
+        <button class="btn teal" id="play2" type="button">🔦 Sunbeam squares</button>
+      </div>
+    </div>
+    <p class="status">Two games from the episode <a href="https://www.youtube.com/@thebackyardlibrary">Why Is It Cold in Winter?</a> · <a href="https://www.youtube.com/@thebackyardlibrary?sub_confirmation=1">Subscribe for a new mystery every week</a><br><span id="bestline"></span></p>
+  </section>
+
+  <section class="screen" id="g1" hidden>
+    <div class="stage">
+      <div class="sky"></div>
+      <canvas id="c1" width="1280" height="720" aria-label="The Earth, tipped, going round the sun, with a chart of daylight"></canvas>
+      <div class="pill" style="right:2%;top:3%" id="pill1">mission 1 of 3</div>
+      <img class="dad small" id="dad1" src="assets/mascot_pointing.png" alt="">
+      <div class="confetti" id="conf1"></div>
+      <div class="results" id="card1" hidden></div>
+    </div>
+    <div class="controls">
+      <div>
+        <label for="tilt">The Earth is tipped <b id="tiltv">10 degrees</b></label>
+        <input type="range" id="tilt" min="0" max="98" value="10" step="1">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="check1" type="button">✔ That is it</button><button class="btn ghost small" id="reset1" type="button">↺ Again</button></div>
+    </div>
+    <div class="status mission" id="s1"></div>
+  </section>
+
+  <section class="screen" id="g2" hidden>
+    <div class="stage">
+      <div class="sky"></div>
+      <canvas id="c2" width="1280" height="720" aria-label="A sunbeam landing on a row of yard squares"></canvas>
+      <div class="pill" style="right:2%;top:3%" id="pill2">round 1 of 5 · score 0</div>
+      <img class="dad small" id="dad2" src="assets/mascot_talking.png" alt="">
+      <div class="confetti" id="conf2"></div>
+      <div class="results" id="card2" hidden></div>
+    </div>
+    <div class="controls">
+      <div class="mission" id="q2"></div>
+      <div class="choices" id="choices2"></div>
+    </div>
+    <div class="status mission" id="s2"></div>
+  </section>
+
+  <footer>Game 1 uses the rule from the video: the Earth stays tipped the same way all year, so a town leans into the sunlight for half the trip and out of it for the other half. The ring is the town at 40 degrees north, about as far north as Philadelphia, Madrid or Beijing. Tipped 23 degrees, its day runs from about 9 hours in December to about 15 in June. Not tipped at all, every day everywhere is 12 hours and there are no seasons. Uranus is tipped about 98 degrees, and each of its seasons lasts about 21 Earth years. Game 2: sunlight that comes in low is spread over more ground, one divided by the sine of the sun's height, so each square gets less of it. That is the flashlight from the video.</footer>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sleep = (ms) => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 60) : ms));
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const store = { get: (k) => { try { return JSON.parse(localStorage.getItem("tiltlab:" + k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem("tiltlab:" + k, JSON.stringify(v)); } catch (e) {} } };
+  const fmt = (n) => Math.round(n).toLocaleString("en-US");
+
+  /* ───────── sound ───────── */
+  let ac = null, muted = false, musicTimer = null;
+  function tone(f0, f1, dur, type, gain, when) {
+    if (muted) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain(); o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(gain || 0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = { tap: () => tone(600, 900, 0.08, "square", 0.035), step: () => tone(180, 120, 0.07, "square", 0.03), pop: () => tone(300, 900, 0.12, "triangle", 0.07),
+                sad: () => tone(380, 200, 0.35, "sine", 0.04), chime: () => tone(880, 1320, 0.25, "triangle", 0.05),
+                zap: () => { tone(2400, 300, 0.09, "sawtooth", 0.07); tone(1800, 200, 0.12, "square", 0.05, 0.05); },
+                win: () => [0, .12, .24, .4].forEach((d, i) => tone([523, 659, 784, 1047][i], [523, 659, 784, 1047][i] * 1.01, 0.3, "triangle", 0.06, d)) };
+  const TUNE = [262, 330, 392, 330, 440, 392, 330, 294, 262, 330, 392, 523, 440, 392, 330, 294];
+  function music(on) {
+    clearInterval(musicTimer); musicTimer = null;
+    if (!on || muted) return;
+    let i = 0; musicTimer = setInterval(() => { tone(TUNE[i % TUNE.length], TUNE[i % TUNE.length], 0.22, "triangle", 0.018); if (i % 4 === 0) tone(TUNE[i % TUNE.length] / 2, TUNE[i % TUNE.length] / 2, 0.4, "sine", 0.012); i++; }, 300);
+  }
+  let screen = "title";
+  $("mute").addEventListener("click", () => { muted = !muted; $("mute").textContent = muted ? "🔕 sound" : "🔔 sound"; $("mute").setAttribute("aria-pressed", String(muted)); music(screen !== "title"); });
+
+  /* ───────── motes (sparks), confetti, pops ───────── */
+  const motes = $("motes");
+  for (let i = 0; i < 16; i++) { const m = document.createElement("i"); m.className = "mote"; m.style.left = Math.random() * 100 + "%"; m.style.top = Math.random() * 100 + "%"; m.style.animationDuration = 6 + Math.random() * 10 + "s"; m.style.animationDelay = -Math.random() * 16 + "s"; motes.appendChild(m); }
+  function confetti(host, n) { if (reduce) return; const cols = ["#ecb23c", "#20525c", "#cb382e", "#5c8cbe", "#9fe0ff"]; for (let i = 0; i < n; i++) { const p = document.createElement("i"); p.style.left = Math.random() * 100 + "%"; p.style.top = "-5%"; p.style.background = cols[i % cols.length]; p.style.animationDelay = Math.random() * .6 + "s"; p.style.animationDuration = 1.2 + Math.random() + "s"; host.appendChild(p); setTimeout(() => p.remove(), 2600); } }
+  function popText(stage, text, x, y, bad) { const el = document.createElement("div"); el.className = "pop-text display" + (bad ? " bad" : ""); el.textContent = text; el.style.left = x; el.style.top = y; stage.appendChild(el); setTimeout(() => el.remove(), 1400); }
+  function say(el, t) { el.textContent = t; el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
+
+  const sfx2 = { ok: () => sfx.win(), no: () => sfx.sad() };
+  function show(id) {
+    screen = id;
+    for (const s of ["title", "g1", "g2"]) $(s).hidden = (s !== id);
+    $("home").hidden = (id === "title"); music(id !== "title"); window.scrollTo({ top: 0, behavior: "smooth" });
+    if (id === "title") { renderStickers(); bestLine(); }
+    if (id === "g1") reset1();
+    if (id === "g2") reset2();
+  }
+  $("home").addEventListener("click", () => { sfx.tap(); show("title"); });
+  $("play1").addEventListener("click", () => { sfx.tap(); show("g1"); });
+  $("play2").addEventListener("click", () => { sfx.tap(); show("g2"); });
+  function renderStickers() {
+    const got = store.get("badges") || {}; const host = $("stickers"); host.innerHTML = "";
+    for (const [k, face] of [["tilt", "🌍"], ["beam", "🔦"]]) { const b = document.createElement("div"); b.className = "badge" + (got[k] ? "" : " locked"); b.textContent = face; b.setAttribute("aria-label", k + (got[k] ? " badge earned" : " badge locked")); host.appendChild(b); }
+  }
+  function earn(k) { const got = store.get("badges") || {}; got[k] = true; store.set("badges", got); }
+  function bestLine() {
+    const b = store.get("best") || {}; const parts = [];
+    if (b.tilt) parts.push("🌍 all three tilts found"); if (b.beam) parts.push(`🔦 best sunbeam round: ${b.beam} of 5`);
+    $("bestline").textContent = parts.join("  ·  ");
+  }
+  function cheer(el) { el.classList.remove("cheer"); void el.offsetWidth; el.classList.add("cheer"); }
+
+  /* ═══════════ the model ═══════════ */
+  const RAD = Math.PI / 180, LAT = 40;
+  // season: degrees round the sun from the December solstice. The pole leans away from the sun in December.
+  const decl = (tilt, season) => -Math.asin(Math.sin(tilt * RAD) * Math.cos(season * RAD)) / RAD;
+  const dayHours = (lat, d) => 24 / Math.PI * Math.acos(clamp(-Math.tan(lat * RAD) * Math.tan(d * RAD), -1, 1));
+  const noonHeight = (lat, d) => 90 - Math.abs(lat - d);
+  const MONTHS = ["DEC", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV"];
+  const hrs = (h) => h >= 23.95 ? "24 hours" : h <= 0.05 ? "0 hours" : (Math.round(h * 2) / 2).toString().replace(".5", " and a half") + " hours";
+
+  /* ═══════════ GAME 1: TILT THE EARTH ═══════════ */
+  const MISSIONS = [
+    { ask: "<b>Mission 1.</b> Find the tilt with NO seasons: every day the same length, all year.", ok: (t) => t <= 2,
+      yes: "No tilt, no seasons. Every day is 12 hours, everywhere, forever.", hint: (t) => "The days still change. Stand the Earth up straighter." },
+    { ask: "<b>Mission 2.</b> Find OUR Earth: a December day of about 9 hours and a June day of about 15.", ok: (t) => t >= 21 && t <= 26,
+      yes: "That is us: about 23 degrees. Nine hours of sun in December, fifteen in June.", hint: (t) => t < 21 ? "December is still too long. Tip it more." : "December is too short now. Tip it less." },
+    { ask: "<b>Mission 3.</b> Tip it over like Uranus: as far as the slider goes.", ok: (t) => t >= 95,
+      yes: "Uranus rolls on its side. At 40 north the sun would not set for weeks in summer, and not rise for weeks in winter.", hint: (t) => "Further. Uranus is tipped 98 degrees." },
+  ];
+  const g1 = { m: 0, season: 0, done: false, last: 0 };
+  const c1 = $("c1"), x1 = c1.getContext("2d");
+  function drawEarth() {
+    const W = 1280, H = 720, tilt = +$("tilt").value, s = g1.season, d = decl(tilt, s);
+    x1.clearRect(0, 0, W, H);
+    // sunlight from the left
+    const cx = 380, cy = 350, R = 210;
+    const grd = x1.createLinearGradient(0, 0, 300, 0); grd.addColorStop(0, "rgba(255,214,110,.55)"); grd.addColorStop(1, "rgba(255,214,110,0)");
+    x1.fillStyle = grd; x1.fillRect(0, cy - R - 40, 300, 2 * R + 80);
+    x1.strokeStyle = "rgba(255,224,140,.55)"; x1.lineWidth = 3;
+    for (let i = -3; i <= 3; i++) { const y = cy + i * 62; x1.beginPath(); x1.moveTo(18, y); x1.lineTo(cx - Math.sqrt(Math.max(0, R * R - (i * 62) ** 2)) - 14, y); x1.stroke(); }
+    x1.fillStyle = "#ffe08c"; x1.font = "700 26px Fredoka, Arial"; x1.fillText("SUNLIGHT", 22, cy - R - 52);
+    // the globe: day side left, night side right
+    const g = x1.createRadialGradient(cx - 80, cy - 70, 20, cx, cy, R); g.addColorStop(0, "#8fd0f6"); g.addColorStop(.6, "#2f7fc8"); g.addColorStop(1, "#15418a");
+    x1.fillStyle = g; x1.beginPath(); x1.arc(cx, cy, R, 0, 7); x1.fill();
+    x1.fillStyle = "rgba(3,8,28,.78)"; x1.beginPath(); x1.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2); x1.closePath(); x1.fill();
+    // the axis in this view (x away from the sun, y up, z toward us)
+    const e = tilt * RAD, th = s * RAD, ax = [Math.sin(e) * Math.cos(th), Math.cos(e), Math.sin(e) * Math.sin(th)];
+    const up = Math.abs(ax[1]) < .95 ? [0, 1, 0] : [1, 0, 0];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const unit = (v) => { const n = Math.hypot(...v); return v.map(q => q / n); };
+    const e1 = unit(cross(up, ax)), e2 = cross(ax, e1);
+    // the ring at 40 north: gold in daylight, blue at night, faint on the far side
+    const cl = Math.cos(LAT * RAD), sl = Math.sin(LAT * RAD);
+    for (let k = 0; k < 180; k++) {
+      const a = k * 2 * RAD, b = (k + 1) * 2 * RAD;
+      const P = (q) => [0, 1, 2].map(i => cl * Math.cos(q) * e1[i] + cl * Math.sin(q) * e2[i] + sl * ax[i]);
+      const p = P(a), q = P(b), front = (p[2] + q[2]) > 0, lit = (p[0] + q[0]) < 0;
+      x1.strokeStyle = lit ? `rgba(255,205,60,${front ? 1 : .28})` : `rgba(120,180,255,${front ? 1 : .28})`; x1.lineWidth = front ? 9 : 5;
+      x1.beginPath(); x1.moveTo(cx + R * p[0], cy - R * p[1]); x1.lineTo(cx + R * q[0], cy - R * q[1]); x1.stroke();
+    }
+    x1.strokeStyle = "#fff"; x1.lineWidth = 6; x1.lineCap = "round";
+    x1.beginPath(); x1.moveTo(cx - 1.28 * R * ax[0], cy + 1.28 * R * ax[1]); x1.lineTo(cx + 1.28 * R * ax[0], cy - 1.28 * R * ax[1]); x1.stroke();
+    x1.fillStyle = "#fff"; x1.beginPath(); x1.arc(cx + 1.28 * R * ax[0], cy - 1.28 * R * ax[1], 9, 0, 7); x1.fill();
+    // what the town gets today
+    const h = dayHours(LAT, d), mi = Math.round(s / 30) % 12;
+    x1.font = "700 44px Fredoka, Arial"; x1.fillStyle = "#fff"; x1.fillText(MONTHS[mi], cx - 52, 78);
+    x1.font = "700 30px Fredoka, Arial"; x1.fillStyle = "#ffcd3c"; x1.fillText(hrs(h) + " of daylight", cx - 150, 640);
+    x1.font = "400 24px 'Patrick Hand', cursive"; x1.fillStyle = "#cfe0ff"; x1.fillText("the ring is a town at 40 north: gold by day, blue by night", cx - 268, 678);
+    // the year, month by month
+    const bx = 650, bw = 440, by = 560, bh = 330;      // ends left of the mascot in the corner
+    x1.font = "700 26px Fredoka, Arial"; x1.fillStyle = "#fff"; x1.fillText("HOURS OF DAYLIGHT, MONTH BY MONTH", bx, 150);
+    for (const mark of [0, 12, 24]) { const y = by - bh * mark / 24; x1.strokeStyle = "rgba(255,255,255,.25)"; x1.lineWidth = 2; x1.beginPath(); x1.moveTo(bx, y); x1.lineTo(bx + bw, y); x1.stroke(); x1.font = "400 22px 'Patrick Hand', cursive"; x1.fillStyle = "#cfe0ff"; x1.fillText(mark, bx - 34, y + 7); }
+    for (let m = 0; m < 12; m++) {
+      const hh = dayHours(LAT, decl(tilt, m * 30)), x = bx + m * bw / 12 + 6, w = bw / 12 - 12, now = m === mi;
+      x1.fillStyle = now ? "#ffcd3c" : "rgba(255,205,60,.38)"; x1.fillRect(x, by - bh * hh / 24, w, Math.max(3, bh * hh / 24));
+      x1.font = "700 16px Arial"; x1.fillStyle = now ? "#fff" : "#9fb4dc"; x1.fillText(MONTHS[m], x - 1, by + 24);
+    }
+  }
+  function tick1(ts) {
+    if (screen === "g1") { if (!reduce) g1.season = (g1.season + (ts - (g1.last || ts)) * 360 / 9000) % 360; drawEarth(); }
+    g1.last = ts; requestAnimationFrame(tick1);
+  }
+  function ask1() { $("pill1").textContent = `mission ${Math.min(g1.m + 1, 3)} of 3`; $("s1").innerHTML = MISSIONS[Math.min(g1.m, 2)].ask; }
+  $("tilt").addEventListener("input", () => { const t = +$("tilt").value; $("tiltv").textContent = t + " degrees"; if (reduce) drawEarth(); });
+  $("check1").addEventListener("click", async () => {
+    if (g1.done) return; const t = +$("tilt").value, M = MISSIONS[g1.m];
+    if (!M.ok(t)) { sfx.sad(); $("s1").innerHTML = M.ask + "<br>" + M.hint(t); return; }
+    sfx.chime(); cheer($("dad1")); popText($("c1").parentElement, "Yes!", "42%", "40%"); $("s1").innerHTML = M.yes; g1.m++;
+    await sleep(2600);
+    if (g1.m < 3) { ask1(); return; }
+    g1.done = true; earn("tilt"); const b = store.get("best") || {}; b.tilt = 1; store.set("best", b); sfx.win(); confetti($("conf1"), 40);
+    const c = $("card1"); c.innerHTML = `<div><h3>All three tilts found</h3><p>The tilt is the whole story. Stand the Earth straight and winter never comes. Tip it 23 degrees and you get our year: short low-sun days in December, long high-sun days in June.</p><p>And the distance to the sun never came into it.</p><button class="btn small" id="again1" type="button">↺ Play again</button></div><img src="assets/mascot_amazed.png" alt="">`; c.hidden = false;
+    $("again1").addEventListener("click", () => { sfx.tap(); reset1(); });
+  });
+  function reset1() { g1.m = 0; g1.done = false; $("card1").hidden = true; $("tilt").value = 10; $("tiltv").textContent = "10 degrees"; ask1(); drawEarth(); }
+  $("reset1").addEventListener("click", () => { sfx.tap(); reset1(); });
+
+  /* ═══════════ GAME 2: SUNBEAM SQUARES ═══════════ */
+  // place, month, latitude, the sun's declination that month. Noon height and squares come from the model.
+  const ROUNDS = [["Quito, on the equator", "March", 0, 0], ["Philadelphia", "June", 40, 23.4], ["Philadelphia", "December", 40, -23.4],
+                  ["London", "December", 51.5, -23.4], ["Anchorage, Alaska", "December", 61.2, -23.4]];
+  const OPTS = [1, 2, 4, 10];
+  const g2 = { r: 0, score: 0, busy: false, show: 0, t0: 0 };
+  const c2 = $("c2"), x2 = c2.getContext("2d");
+  const height2 = () => noonHeight(ROUNDS[g2.r][2], ROUNDS[g2.r][3]);
+  const answer2 = () => { const n = 1 / Math.sin(height2() * RAD); return OPTS.reduce((a, b) => Math.abs(Math.log(b / n)) < Math.abs(Math.log(a / n)) ? b : a); };
+  function drawBeam(k) {                    // k: 0 = before the guess (the sun only), 1 = the beam is down
+    const W = 1280, H = 720, h = height2(), a = h * RAD, n = 1 / Math.sin(a), gy = 520, sq = 92, x0 = 150;
+    x2.clearRect(0, 0, W, H);
+    // the ground and twelve yard squares
+    x2.fillStyle = "#1d3a2a"; x2.fillRect(0, gy, W, H - gy);
+    for (let i = 0; i < 12; i++) { x2.fillStyle = i % 2 ? "#2c5a3c" : "#346a46"; x2.fillRect(x0 + i * sq, gy, sq - 4, 74); }
+    // the sun in the sky at its noon height, from the left
+    // the sun sits on the line the beam comes down, at the point where that line leaves the picture
+    const mx = x0 + sq * n / 2, xt = mx - Math.cos(a) * (gy - 70) / Math.sin(a);
+    const px = xt >= 70 ? xt : 70, py = xt >= 70 ? 70 : gy - (mx - 70) * Math.tan(a);
+    x2.fillStyle = "rgba(255,214,110,.25)"; x2.beginPath(); x2.arc(px, py, 64, 0, 7); x2.fill();
+    x2.fillStyle = "#ffd866"; x2.beginPath(); x2.arc(px, py, 40, 0, 7); x2.fill();
+    x2.font = "700 30px Fredoka, Arial"; x2.fillStyle = "#fff"; x2.fillText(`${ROUNDS[g2.r][0]}, ${ROUNDS[g2.r][1]}`, 300, 60);
+    x2.font = "400 26px 'Patrick Hand', cursive"; x2.fillStyle = "#cfe0ff"; x2.fillText(`the noon sun is ${Math.round(h)} degrees up from the ground`, 300, 96);
+    if (k <= 0) return;
+    // one square of sunbeam, measured across the beam, landing over n squares
+    const foot = sq * n * k + sq * (1 - k), fx = x0, dx = -Math.cos(a), dy = -Math.sin(a), far = 900;
+    x2.fillStyle = `rgba(255,214,110,${0.16 + 0.30 / n})`;
+    x2.beginPath(); x2.moveTo(fx, gy); x2.lineTo(fx + foot, gy); x2.lineTo(fx + foot + dx * far, gy + dy * far); x2.lineTo(fx + dx * far, gy + dy * far); x2.closePath(); x2.fill();
+    x2.fillStyle = `rgba(255,224,120,${clamp(0.25 + 0.75 / n, 0, 1)})`; x2.fillRect(fx, gy, Math.min(foot, 12 * sq) - 4, 74);
+    x2.strokeStyle = "#fff"; x2.lineWidth = 4; x2.strokeRect(fx, gy, Math.min(foot, 12 * sq) - 4, 74);
+    if (k >= 1) { x2.font = "700 34px Fredoka, Arial"; x2.fillStyle = "#ffcd3c"; x2.fillText(`one square of sunbeam covers ${n < 1.15 ? "1 square" : n.toFixed(1) + " squares"}`, 150, 650); x2.font = "400 26px 'Patrick Hand', cursive"; x2.fillStyle = "#cfe0ff"; x2.fillText(n < 1.15 ? "straight down: all of the light on one square" : `so each square gets about 1/${Math.round(n)} of the light`, 150, 688); }
+  }
+  function round2() {
+    const [place, month] = ROUNDS[g2.r]; g2.busy = false;
+    $("pill2").textContent = `round ${g2.r + 1} of 5 · score ${g2.score}`;
+    $("q2").innerHTML = `<b>${place}</b> in ${month}. One square of sunbeam lands on how many yard squares?`;
+    const host = $("choices2"); host.innerHTML = "";
+    for (const o of OPTS) { const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.textContent = o; b.addEventListener("click", () => guess2(o)); host.appendChild(b); }
+    $("s2").textContent = "Look how high the sun is, then guess."; drawBeam(0);
+  }
+  async function guess2(o) {
+    if (g2.busy) return; g2.busy = true; sfx.tap();
+    for (let i = 1; i <= 24; i++) { drawBeam(i / 24); await sleep(22); }
+    const right = answer2(), n = 1 / Math.sin(height2() * RAD);
+    if (o === right) { g2.score++; $("pill2").textContent = `round ${g2.r + 1} of 5 · score ${g2.score}`; sfx.chime(); cheer($("dad2")); popText($("c2").parentElement, "Yes!", "44%", "34%"); } else { sfx.sad(); popText($("c2").parentElement, "It is " + right, "42%", "34%", true); }
+    $("s2").textContent = n < 1.15 ? "A high sun: the light lands almost straight down. That is summer light." : n < 3 ? "A low sun: the same light on about twice the ground. That is our winter." : "A very low sun: the light is smeared thin. That is why the far north is so cold.";
+    await sleep(2600); g2.r++;
+    if (g2.r < ROUNDS.length) { round2(); return; }
+    const b = store.get("best") || {}; const record = g2.score > (b.beam || 0); if (record) { b.beam = g2.score; store.set("best", b); }
+    if (g2.score >= 4) earn("beam"); if (g2.score >= 4) { sfx.win(); confetti($("conf2"), 40); }
+    const c = $("card2"); c.innerHTML = `<div><h3>${g2.score} of 5 sunbeams called right</h3><p>${record ? "<b>New best!</b> " : ""}The sun is the same sun everywhere. What changes is the angle: the lower it sits, the more ground one beam has to cover, and the less each square gets.</p><p>Try it tonight with a flashlight on the floor.</p><button class="btn small" id="again2" type="button">↺ Play again</button></div><img src="assets/mascot_${g2.score >= 4 ? "amazed" : "pointing"}.png" alt="">`; c.hidden = false;
+    $("again2").addEventListener("click", () => { sfx.tap(); reset2(); });
+  }
+  function reset2() { g2.r = 0; g2.score = 0; $("card2").hidden = true; round2(); }
+
+  requestAnimationFrame(tick1);
+  show("title");
+})();
+</script>
+</html>
