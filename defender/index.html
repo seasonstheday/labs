@@ -3207,6 +3207,7 @@ const EMIT_ATK = { bluey: [.62, .1], bramble: [.78, .3], bumble: [.97, .72], chr
 const ATK_K = { bramble: 1.22, bumble: 1.17, dusty: 1.18, goldie: 1.17, luna: 1.07, nilla: 1.5, prickles: 1.09, puddles: 1.17, scuttle: 1.06, shelly: 1.07 };
 // attack poses load for the team when a match starts (startGame)
 // a friend shows its attack drawing through the middle of a move, and while its tongue (or anything else it holds out) is still out
+const PRE_ART = new Set(['hopper']); /* friends with a drawn wind-up frame (pet_<id>_pre.webp): a trial on Hopper */
 function atkPose(m) { const a = m.anim, p = a ? a.t / a.dur : 0; return EMIT_ATK[m.id] && ready(art('pet_' + m.id + '_atk')) && ((a && p > .2 && p < .82) || m.holdAtk > G.t); }
 function mouth(m) { if (atkPose(m)) { const E = EMIT_ATK[m.id], h = (PET_H[m.id] || 48) * (ATK_K[m.id] || 1), o = m.drawn || { x: m.x, y: m.y + 4 - (m.z || 0) }; return { x: o.x + m.face * (E[0] - .5) * h, y: o.y - h + E[1] * h }; }
   const E = EMIT[m.id] || [.8, .45], h = PET_H[m.id] || 48, o = m.drawn || { x: m.x, y: m.y + 4 - (m.z || 0) }; return { x: o.x + m.face * (E[0] - .5) * h, y: o.y - h + E[1] * h }; }
@@ -4006,8 +4007,9 @@ function drawCompanionAt(c, id, x, y, s, face, t, opts = {}) {
     drawSheet(c, S3, atkA ? 'attack' : 'idle', phi, atkA ? opts.held * A.attack.dur * .999 : t, 0, bob * .3, (PET_H[id] || 48) * 1.1, { props: opts.gear ? petProps(id, opts.held) : null });
     c.restore(); c.restore(); return;
   }
-  const atk = opts.atk && art('pet_' + id + '_atk');
-  if (ready(atk)) { const h = (PET_H[id] || 48) * (ATK_K[id] || 1); c.drawImage(unplate(atk), -h / 2, -h, h, h); }
+  const atk = opts.atk && art('pet_' + id + '_atk'), pre = !opts.atk && opts.held != null && opts.held < .22 && PRE_ART.has(id) && art('pet_' + id + '_pre');
+  if (ready(pre)) { const h = (PET_H[id] || 48) * .92, w = h * pre.naturalWidth / pre.naturalHeight; c.drawImage(unplate(pre), -w / 2, -h, w, h); } /* a drawn wind-up frame, where a friend has one */
+  else if (ready(atk)) { const h = (PET_H[id] || 48) * (ATK_K[id] || 1); c.drawImage(unplate(atk), -h / 2, -h, h, h); }
   else if (ready(png)) { const h = PET_H[id] || 48, w = h * png.naturalWidth / png.naturalHeight; c.drawImage(unplate(png), -w / 2, -h + bob * .3, w, h); }
   else switch (id) {
     case 'webster': { // the real spider from episode 20 (sprite faces left)
@@ -4920,7 +4922,7 @@ $('#revealGo').onclick = () => { $('#reveal').hidden = true; };
 $('#challTrophy').onclick = () => { $('#challm').hidden = true; showTrophies(); };
 function startDaily() { const D = dailyToday(); if (!D) return; startGame(D.stage, { twist: D.tw }); }
 function startEndless() { startGame(Math.min(save.unlocked, STAGES.length - 1), { endless: true }); }
-function startGame(stage, how = {}) { $('#foe').hidden = true; music(STAGES[stage].w % 8); for (const id of save.party) if (EMIT_ATK[id]) art('pet_' + id + '_atk'); art('arena_' + (STAGES[stage].w + 1)); if (PERSP[STAGES[stage].w]) art(arenaKey(STAGES[stage].w));
+function startGame(stage, how = {}) { $('#foe').hidden = true; music(STAGES[stage].w % 8); for (const id of save.party) { if (EMIT_ATK[id]) art('pet_' + id + '_atk'); if (PRE_ART.has(id)) art('pet_' + id + '_pre'); } art('arena_' + (STAGES[stage].w + 1)); if (PERSP[STAGES[stage].w]) art(arenaKey(STAGES[stage].w));
   newRun(stage); G.monthCat = monthEv().cat;
   if (how.twist) { G.twist = how.twist.k; if (G.twist === 'solo') G.party = G.party.slice(0, 2); $('#stageName').textContent = `${how.twist.em} ${how.twist.n}: ${G.S.name}`; setTimeout(() => { if (G) hint(`📅 Daily Myth · ${how.twist.n}: ${how.twist.d}`, 4); }, 700); }
   { const ev = activeEvent(); if (ev && !how.cup) G.S = { ...G.S, pool: [...G.S.pool, ...Object.keys(EVENTS[ev].myths)] }; }
@@ -6133,7 +6135,8 @@ function tapProp(x, y) { for (const P of G.props) if (Math.hypot(x - P.x, y - (P
 function drawProps() { for (const P of G.props) { const ready = P.cd <= 0, w = P.wob > 0 ? Math.sin(P.wob * 40) * .12 * (P.wob / .5) : 0, col = ELEM[FPROPS[P.k].el].col; ctx.save(); ctx.translate(P.x, P.y);
     ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 2, 22, 7, 0, 0, 7); ctx.fill(); if (ready) { ctx.globalAlpha = .35 + Math.sin(G.t * 5) * .2; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 2, 30, 11, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
     ctx.rotate(w); ctx.strokeStyle = '#3a2c20'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; if (!ready) ctx.globalAlpha = .55;
-    if (P.k === 'sprinkler') { ctx.fillStyle = '#8d9aa6'; ctx.fillRect(-4, -26, 8, 26); ctx.strokeRect(-4, -26, 8, 26); ctx.fillStyle = '#4fa3e0'; ctx.beginPath(); ctx.roundRect(-14, -36, 28, 12, 5); ctx.fill(); ctx.stroke(); if (ready) { ctx.strokeStyle = '#bfe6f5'; ctx.lineWidth = 2; for (const sg of [-1, 1]) { ctx.beginPath(); ctx.arc(sg * 14, -34, 10 + Math.sin(G.t * 8) * 2, sg > 0 ? -1.3 : Math.PI - .3, sg > 0 ? .3 : Math.PI + 1.3); ctx.stroke(); } } }
+    const im = art('prop_' + P.k); if (im && im.naturalWidth) { const hh = P.k === 'sprinkler' ? 46 : P.k === 'stack' ? 62 : 74, ww = hh * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, -ww / 2, -hh + 5, ww, hh); } /* the painted prop; the shapes below are the fallback */
+    else if (P.k === 'sprinkler') { ctx.fillStyle = '#8d9aa6'; ctx.fillRect(-4, -26, 8, 26); ctx.strokeRect(-4, -26, 8, 26); ctx.fillStyle = '#4fa3e0'; ctx.beginPath(); ctx.roundRect(-14, -36, 28, 12, 5); ctx.fill(); ctx.stroke(); if (ready) { ctx.strokeStyle = '#bfe6f5'; ctx.lineWidth = 2; for (const sg of [-1, 1]) { ctx.beginPath(); ctx.arc(sg * 14, -34, 10 + Math.sin(G.t * 8) * 2, sg > 0 ? -1.3 : Math.PI - .3, sg > 0 ? .3 : Math.PI + 1.3); ctx.stroke(); } } }
     else if (P.k === 'stack') { const cs = ['#c86a4a', '#6fb1be', '#ecb23c', '#8a7fd6']; for (let i = 0; i < 4; i++) { ctx.fillStyle = cs[i]; ctx.beginPath(); ctx.roundRect(-16 + (i % 2) * 3, -10 - i * 9, 30, 9, 2); ctx.fill(); ctx.stroke(); } }
     else { ctx.fillStyle = '#6b5a48'; ctx.fillRect(-3, -40, 6, 40); ctx.strokeRect(-3, -40, 6, 40); ctx.fillStyle = ready ? '#ffe37a' : '#c9c2ae'; ctx.beginPath(); ctx.arc(0, -46, 11, 0, 7); ctx.fill(); ctx.stroke(); if (ready) { ctx.globalAlpha = .3; ctx.fillStyle = '#ffe37a'; ctx.beginPath(); ctx.arc(0, -46, 18 + Math.sin(G.t * 6) * 2, 0, 7); ctx.fill(); } }
     ctx.restore(); if (!ready) { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(P.x, P.y + 2, 26, -Math.PI / 2, -Math.PI / 2 + (1 - P.cd / PROP_CD) * Math.PI * 2); ctx.stroke(); ctx.restore(); } } }
