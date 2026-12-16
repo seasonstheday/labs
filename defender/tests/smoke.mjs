@@ -58,6 +58,8 @@ async function test(name, fn) {
 }
 const expect = (c, what) => { if (!c) throw new Error('expected ' + what); };
 
+// the home screen's side buttons sit in two drawers: open the drawer through its own button, then tap
+const hub = async (p, id) => { const tog = await p.evaluate(id => { const h = document.querySelector(id).parentElement; return h.classList.contains('open') ? null : '#' + h.querySelector('.hubtog').id; }, id); if (tog) { await p.click(tog); await p.waitForTimeout(450); } await p.click(id); };
 await test('a brand-new player: home, then the prologue', async () => {
   const { p, errs, close } = await open(null);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#tabbar [data-tab]')].filter(b => !b.hidden && !b.classList.contains('locked')).map(b => b.dataset.tab).join(','));
@@ -172,13 +174,13 @@ await test('saves: a spare copy, a save code, and a newer iCloud copy', async ()
 await test('home hub: patrol, quick patrol, prize wheel, chapter rewards; Dad pages from facts', async () => {
   const { p, errs, close } = await open(PROGRESSED());
   await p.evaluate(() => { dbg.save.patrol = { t: Date.now() - 5 * 3.6e6, qd: '', qn: 0 }; dbg.persist(); });
-  const c0 = await p.evaluate(() => dbg.save.coins); await p.click('#hubPatrol'); await p.waitForTimeout(200); await p.click('#patrolGo'); await p.waitForTimeout(200);
+  const c0 = await p.evaluate(() => dbg.save.coins); await hub(p, '#hubPatrol'); await p.waitForTimeout(200); await p.click('#patrolGo'); await p.waitForTimeout(200);
   const c1 = await p.evaluate(() => dbg.save.coins); expect(c1 > c0, `patrol coins (${c0} → ${c1})`);
   await p.click('#patrolQuick'); await p.click('#patrolQuick'); await p.waitForTimeout(200);
   expect(await p.evaluate(() => dbg.save.coins) > c1 && await p.isDisabled('#patrolQuick'), 'two quick patrols, then none');
-  await p.click('#patrolClose'); await p.click('#hubWheel'); await p.waitForTimeout(200); await p.click('#wheelGo'); await p.waitForTimeout(3700);
+  await p.click('#patrolClose'); await hub(p, '#hubWheel'); await p.waitForTimeout(200); await p.click('#wheelGo'); await p.waitForTimeout(3700);
   expect(/You won/.test(await p.textContent('#wheelWon')) && await p.isDisabled('#wheelGo'), 'a spin, once a day');
-  await p.click('#wheelClose'); await p.click('#hubChests'); await p.waitForTimeout(200); expect(await p.isVisible('#chestm'), 'Chapter Rewards from home'); await p.click('#chClose');
+  await p.click('#wheelClose'); await hub(p, '#hubChests'); await p.waitForTimeout(200); expect(await p.isVisible('#chestm'), 'Chapter Rewards from home'); await p.click('#chClose');
   const dp = await p.evaluate(() => { const before = (dbg.save.pages || {}).dad || 0; dbg.startGame(2); const e = dbg.spawn('worm', { x: 220, y: 300 }); e.hp = 1; return before; });
   await p.evaluate(() => { const G = dbg.G; for (const id of ['#levelup', '#comicm', '#quizm', '#notem']) document.querySelector(id).hidden = true; G.paused = false; G.freePicks = 0; }); await p.waitForTimeout(1500);
   expect(await p.evaluate(b => dbg.save.facts.includes('worm') ? dbg.save.pages.dad === b + 1 : true, dp), 'a page in Dad\'s notebook for a new fact');
@@ -274,11 +276,11 @@ await test('Myth Check asks about a myth that is due', async () => {
 
 await test('Daily Myth and the Endless Stacks', async () => {
   const { p, errs, close } = await open(PROGRESSED());
-  await p.click('#hubChall'); await p.waitForSelector('#dailyBtn', { state: 'visible', timeout: 5000 }).catch(() => {}); // wait for the card, not a fixed time
+  await hub(p, '#hubChall'); await p.waitForSelector('#dailyBtn', { state: 'visible', timeout: 5000 }).catch(() => {}); // wait for the card, not a fixed time
   expect(await p.isVisible('#dailyBtn') && await p.isVisible('#endlessBtn'), 'both modes in Challenges');
   await p.click('#dailyBtn'); await p.waitForTimeout(400); expect(await p.evaluate(() => !!dbg.G.twist), 'a twist'); await play(p, 3000);
   await endMatch(p); await p.click('#overHome'); await p.waitForTimeout(400);
-  await p.click('#hubChall'); await p.waitForTimeout(200); await p.click('#endlessBtn'); await p.waitForTimeout(400); expect(await p.evaluate(() => dbg.G.endless), 'endless mode');
+  await hub(p, '#hubChall'); await p.waitForTimeout(200); await p.click('#endlessBtn'); await p.waitForTimeout(400); expect(await p.evaluate(() => dbg.G.endless), 'endless mode');
   await endMatch(p, 6);
   expect(await p.evaluate(() => dbg.save.endlessBest === 7), 'the best wave saved'); await close(); return errs;
 });
@@ -420,12 +422,12 @@ await test('Myth Spotter: a card on first sight, a gallery on the home screen, g
 });
 await test('the Clubhouse and the Myth Cup', async () => {
   const { p, errs, close } = await open({ ...PROGRESSED(), cupt: 0 }); // the day's free ticket makes it 1
-  await p.click('#hubClub'); await p.waitForTimeout(300); await p.click('[data-cn="The Why Team"]'); await p.waitForTimeout(200);
+  await hub(p, '#hubClub'); await p.waitForTimeout(300); await p.click('[data-cn="The Why Team"]'); await p.waitForTimeout(200);
   expect(await p.evaluate(() => dbg.save.club.name === 'The Why Team' && dbg.clubState().jobs.length === 3 && dbg.clubMates().length === 8), 'joined a club with jobs and clubmates');
   await p.evaluate(() => { const C = dbg.clubState(); C.jobs[0].have = C.jobs[0].n; }); await p.click('[data-st="clubshop"]'); await p.click('[data-st="club"]'); await p.waitForTimeout(200);
   await p.click('[data-job="0"]'); await p.waitForTimeout(200);
   expect(await p.evaluate(() => dbg.save.medals === 10 && dbg.save.club.xp === 10), 'a club job pays medals and club xp');
-  await p.click('#socClose'); await p.click('#hubCup'); await p.waitForTimeout(300); await p.click('#cupGo'); await p.waitForTimeout(800);
+  await p.click('#socClose'); await hub(p, '#hubCup'); await p.waitForTimeout(300); await p.click('#cupGo'); await p.waitForTimeout(800);
   expect(await p.evaluate(() => !!dbg.G.cup && dbg.save.cupt === 0 && !document.querySelector('#cupHud').hidden), 'a Cup match costs a ticket and shows the scores');
   await p.evaluate(() => { dbg.G.busted = 99; dbg.G.cup.n = 40; dbg.stageClear(); }); await p.waitForTimeout(300);
   expect(await p.evaluate(() => dbg.cupState().round === 1 && dbg.save.medals === 20 && !document.querySelector('#socm').hidden), 'winning a round moves you on and pays medals into the same wallet');
@@ -562,6 +564,18 @@ await test('the clear screen: a bonus card to flip, the combo pays, and what is 
   const w0 = await p.evaluate(() => dbg.save.coins + dbg.save.gems * 1000); await p.click('#bonusRow .bcard'); await p.waitForTimeout(150);
   const w1 = await p.evaluate(() => dbg.save.coins + dbg.save.gems * 1000); await p.evaluate(() => document.querySelectorAll('#bonusRow .bcard')[1].click()); const w2 = await p.evaluate(() => dbg.save.coins + dbg.save.gems * 1000);
   expect(w1 > w0 && w2 === w1 && c0.after > c0.c, 'one flip pays once: ' + JSON.stringify({ w0, w1, w2 })); await close(); return errs;
+});
+await test('motion and menus: drawers on home, a talking face in the story, a friend reveal', async () => {
+  const { p, errs, close } = await open({ ...PROGRESSED(), comics: [] });
+  await p.evaluate(() => document.querySelectorAll('.modal').forEach(m => m.hidden = true));
+  expect(!(await p.isVisible('#hubPatrol')) && await p.isVisible('#hubMoreL'), 'the side buttons start folded away');
+  await p.click('#hubMoreL'); await p.waitForTimeout(450); expect(await p.isVisible('#hubPatrol') && !(await p.isVisible('#hubChall')), 'a drawer opens its own three buttons');
+  await p.click('#hubMoreL'); await p.waitForTimeout(200); expect(!(await p.isVisible('#hubPatrol')), 'and folds away again');
+  await p.evaluate(() => dbg.startGame(10)); await p.waitForTimeout(900);
+  expect(await p.isVisible('#comicm') && await p.evaluate(() => !!document.querySelector('#strip .sline.now')), 'the story line on screen is marked as the current one');
+  await p.evaluate(() => { document.querySelectorAll('.modal').forEach(m => m.hidden = true); dbg.friendReveal('hopper'); }); await p.waitForTimeout(300);
+  expect(await p.isVisible('#reveal') && /Hopper/.test(await p.textContent('#reveal h2')), 'a new friend gets a full-screen reveal'); await p.click('#revealGo', { force: true }); expect(!(await p.isVisible('#reveal')), 'which closes on its button');
+  await close(); return errs;
 });
 await browser.close(); srv.close();
 const bad = results.filter(r => !r.ok);
