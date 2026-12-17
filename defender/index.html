@@ -418,10 +418,17 @@
   #title:not([hidden]) { animation: scrIn .3s cubic-bezier(.2,.9,.3,1) backwards, bgdrift 26s ease-in-out .3s infinite alternate; } @keyframes bgdrift { to { background-size: 106% auto, auto; background-position: center -128px, 0 0; } }
   .btn:active { transform: translateY(4px) scale(.96, .93); } .card:active, .foec:active, .bcard:active { transform: scale(.96); }
   #patience div, #xp div { position: relative; overflow: hidden; } #patience div::after, #xp div::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: shine 3.2s ease-in-out infinite; } @keyframes shine { 0%, 55% { left: -40%; } 100% { left: 120%; } }
-  #title .hub:not(.open) > .btn:not(.hubtog) { display: none; } #title .hub.open > .btn:not(.hubtog) { animation: rise .3s cubic-bezier(.2,1.3,.4,1) backwards; } #title .hub.open > .btn:nth-child(3) { animation-delay: .06s; } #title .hub.open > .btn:nth-child(4) { animation-delay: .12s; }
-  #title .hub { top: 222px; gap: 6px; } #title .hub .btn:not(.hubtog) { height: 60px; } #title .hub .hubtog { height: 44px; flex-direction: row; gap: 3px; font-size: 20px; padding: 0 4px; } #title .hub .hubtog small { font-size: 12px; } /* a short toggle and three buttons end above the centre pill */
-  #title .hub .hubtog { background: #fff6dc; } #title .hub.open .hubtog { background: #f5c95a; } .hubtog .tdot { position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--red); border: 2px solid #3a2c20; box-sizing: border-box; display: none; }
-  #title .hub:not(.open):has(> .btn:not(.hubtog) .dot:not([hidden])) .hubtog .tdot { display: block; }
+  #frame #title .hub { top: 64px; } #title .hub .hubtog { height: 44px; flex-direction: row; gap: 3px; font-size: 20px; padding: 0 6px; width: auto; background: #fff6dc; } #title .hub .hubtog small { font-size: 13px; }
+  .hubtog .tdot { position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--red); border: 2px solid #3a2c20; box-sizing: border-box; display: none; } #frame:has(#hubm .hubgrid .btn:not([hidden]) .dot:not([hidden])) .hubtog .tdot { display: block; }
+  .hubgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; } .hubgrid .btn { position: relative; flex-direction: column; gap: 4px; width: 100%; height: 92px; padding: 6px 4px; font-size: 32px; border-radius: 18px; } .hubgrid .btn small { font-size: 14px; line-height: 1.05; text-align: center; white-space: normal; }
+  .hubgrid .btn.locked { filter: grayscale(1); opacity: .6; } .hubgrid .btn.locked::after { content: '🔒'; position: absolute; top: -6px; right: -6px; font-size: 16px; } .hubgrid .btn .dot { top: -4px; right: -4px; }
+  /* the home screen keeps the middle for Dad and his friends: pills stack above his head, the top row is the wallet and two small buttons */
+  #title .corner-r .btn { width: 46px; height: 46px; font-size: 20px; padding: 0; } #frame #titleParty { top: 198px; }
+  #frame #title .evpill { top: 180px; } #frame #title .monthpill { position: absolute; top: 216px; left: 50%; transform: translateX(-50%); z-index: 3; margin: 0; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; } #frame #title .goalpill { top: 252px; }
+  /* Dad's face sits beside the fact, never on it */
+  #frame #toast { padding-left: 70px; }
+  /* a new kind of myth stops the game for its card: centred, with room to read */
+  #frame #foe { top: 26%; bottom: auto; padding: 14px; box-shadow: 0 0 0 2000px rgba(43,34,25,.5), var(--shadow); } #frame #foe .foepic { width: 96px; height: 96px; } #frame #foe .tap { margin-top: 8px; color: #3a2c20; font-size: 15px; }
   #bigwhy { position: absolute; right: 10px; bottom: 150px; width: 74px; height: 74px; border-radius: 50%; border: 4px solid #3a2c20; pointer-events: auto; font: 700 17px/1 "Fredoka", Arial, sans-serif; color: #3a2c20; background: conic-gradient(#ecb23c var(--f, 0%), #e9dfc6 0); box-shadow: 0 4px 0 rgba(0,0,0,.25); opacity: .8; }
   #bigwhy.full { opacity: 1; background: #ecb23c; animation: whyp .6s ease-in-out infinite alternate; } @keyframes whyp { to { transform: scale(1.12); box-shadow: 0 0 0 8px rgba(236,178,60,.35), 0 4px 0 rgba(0,0,0,.25); } }
   #hint { position: absolute; left: 7%; right: 7%; bottom: 124px; text-align: center; font: 600 16px/1.2 "Nunito", system-ui, sans-serif; color: #fff; background: rgba(58,44,32,.8); padding: 6px 12px; border-radius: 10px; animation: pop .4s both; }
@@ -712,13 +719,13 @@
     <div class="wallet"><span class="pill coins">🪙 <span class="coinsN">0</span></span><span class="pill gems">💎 <span class="gemsN">0</span></span><span class="pill tix">🎟️ <span class="tixN">0</span></span></div>
     <h1 class="display"><small>Why, Dad?</small>Defender</h1>
     <p class="tag hand">No dodging. Only wondering.</p>
-    <div class="build">build 121</div>
+    <div class="build">build 122</div>
     <canvas id="titleParty" width="880" height="660"></canvas>
-    <div class="corner-r"><button class="btn icon ghost" id="homeMissions" aria-label="Missions">📋<i class="dot" id="misDot2" hidden></i></button><button class="btn icon ghost" id="homeFoes" aria-label="Myth Spotter" hidden>🔎<i class="dot" id="foeDot" hidden></i></button><button class="btn icon ghost" id="homeHow" aria-label="How to play">❓</button><button class="btn icon ghost" id="homeSettings" aria-label="Settings">⚙️</button></div>
+    <div class="corner-r"><button class="btn icon ghost" id="homeHow" aria-label="How to play">❓</button><button class="btn icon ghost" id="homeSettings" aria-label="Settings">⚙️</button></div>
     <button class="evpill" id="evBtn" hidden></button>
     <button class="goalpill" id="goalBtn" hidden></button>
-    <div class="hub hub-l"><button class="btn big-icon ghost hubtog" id="hubMoreL" aria-expanded="false">🎒<small>More</small><i class="tdot"></i></button><button class="btn big-icon ghost" id="hubPatrol" data-lock="patrol">🏕️<small>Patrol</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="hubWheel" data-lock="wheel">🎡<small>Prize Wheel</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="hubClub" data-lock="club">🏡<small>Club</small><i class="dot" hidden></i></button></div>
-    <div class="hub hub-r"><button class="btn big-icon ghost hubtog" id="hubMoreR" aria-expanded="false">🎁<small>Rewards</small><i class="tdot"></i></button><button class="btn big-icon ghost" id="hubChall" data-lock="daily">🏆<small>Challenges</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="hubChests" data-lock="chests">🎁<small>Chapter Rewards</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="hubCup" data-lock="cup">🥇<small>Myth Cup</small><i class="dot" hidden></i></button></div>
+    <button class="monthpill" id="monthPill"></button>
+    <div class="hub hub-l"><button class="btn big-icon ghost hubtog" id="hubMore" aria-haspopup="dialog">🎒<small>More</small><i class="tdot"></i></button></div>
     <div class="side" hidden>
       <button class="btn big-icon ghost" id="openParty">🐾<small>Party</small></button>
       <button class="btn big-icon ghost" id="openItems">🎒<small>Items</small></button>
@@ -732,7 +739,6 @@
       <button class="btn big-icon ghost" id="openRoom">📚<small>Room</small></button>
     </div>
     <div class="menu">
-      <button class="monthpill" id="monthPill"></button>
       <button class="btn play" id="quickPlay">▶ Play</button>
       <button class="btn ghost small" id="play">🗺️ World Map<i class="dot" id="mapDot" hidden></i></button>
       <div hidden><button id="openHow"></button><button id="openSettings"></button></div>
@@ -861,6 +867,7 @@
   </div>
   <div id="toast" hidden><b></b><p></p></div>
   <div id="iris"></div>
+  <div class="modal" id="hubm" hidden><div class="panel"><button class="xbtn" id="hubClose" aria-label="Close">✕</button><h2 class="display">More to do</h2><div class="hub hubgrid"><button class="btn big-icon ghost" id="hubPatrol" data-lock="patrol">🏕️<small>Patrol</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="hubWheel" data-lock="wheel">🎡<small>Prize Wheel</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="hubClub" data-lock="club">🏡<small>Club</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="hubChall" data-lock="daily">🏆<small>Challenges</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="hubChests" data-lock="chests">🎁<small>Chapter Rewards</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="hubCup" data-lock="cup">🥇<small>Myth Cup</small><i class="dot" hidden></i></button><button class="btn big-icon ghost" id="homeMissions" aria-label="Missions">📋<small>Missions</small><i class="dot" id="misDot2" hidden></i></button><button class="btn big-icon ghost" id="homeFoes" aria-label="Myth Spotter" hidden>🔎<small>Myth Spotter</small><i class="dot" id="foeDot" hidden></i></button></div></div></div>
   <div class="modal" id="reveal" hidden><div class="rays"></div><small>A new friend!</small><img class="rv" alt=""><h2 class="display"></h2><p></p><button class="btn" id="revealGo">Hooray!</button></div>
   <div id="fps"></div>
 
@@ -1542,8 +1549,8 @@ const teamEls = () => new Set(G ? [elemOf('dad'), ...G.party.map(m => CELEM[m.id
 const foeLines = k => { const V = foeVs(k), W = KWEAK[k]; return `<p>${FOES[k].say} ${FOES[k].how}</p>${W ? `<p class="vs good">${ELEM[W[0]].em} Can't stand <b>${ELEM[W[0]].n}</b>. ${W[1]}</p>` : ''}${V.weak.length ? `<p class="vs good">👍 Weak to: <b>${foeClasses(V.weak)}</b></p>` : ''}${V.tough.length ? `<p class="vs bad">👎 Tough for: <b>${foeClasses(V.tough)}</b></p>` : ''}`; };
 // in a match: one card at a time, tap to close; the game slows while it is up so there is time to listen
 function foeIntro(k) { if (!FOES[k]) return; (G.foeQ = G.foeQ || []).push(k); if (!G.foeT || G.foeT <= 0) foeNext(); }
-function foeNext() { const el = $('#foe'), k = (G.foeQ || []).shift(); if (!k) { el.hidden = true; G.foeT = 0; return; }
-  el.innerHTML = `${foePic(k)}<div><small>New myth!</small><b>${FOES[k].n}</b>${foeLines(k)}<i class="tap">Tap to close</i></div><span class="x" aria-hidden="true">✕</span>`; el.hidden = false; G.foeT = 6.5; $('#toast').hidden = true; /* one card at a time: the fact card makes way */ G.slowmo = Math.max(G.slowmo || 0, 2.2);
+function foeNext() { const el = $('#foe'), k = (G.foeQ || []).shift(); if (!k) { el.hidden = true; G.foeT = 0; if (G.foeHold) { G.foeHold = false; voStop(); if (![...document.querySelectorAll('.modal')].some(m => !m.hidden)) G.paused = false; } return; }
+  el.innerHTML = `${foePic(k)}<div><small>New myth!</small><b>${FOES[k].n}</b>${foeLines(k)}<i class="tap">Tap to carry on ▶</i></div><span class="x" aria-hidden="true">✕</span>`; el.hidden = false; G.foeT = 1; G.foeHold = true; G.paused = true; $('#toast').hidden = true; /* the game waits while the card is read */
   el.onclick = foeNext; say(`${FOES[k].n}. ${FOES[k].say} ${FOES[k].how}`); }
 // the gallery, from the home screen
 function openFoes() { const ks = Object.keys(FOES), bs = bossIds(), met = ks.filter(foeMet).length + bs.filter(bossMet).length;
@@ -3080,7 +3087,8 @@ function speechBubble(t) {
   if (who) { ctx.font = '700 13px Fredoka, Arial'; const tw = ctx.measureText(who).width + 14, tx = cx - w / 2 + 8; ctx.fillStyle = vil ? '#6b4fa0' : '#20525c'; ctx.beginPath(); ctx.roundRect(tx, top - 11, tw, 20, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(who, tx + 7, top - 1); }
   ctx.restore();
 }
-function text(x, y, s, col = '#fff', size = 18, life = 1) { if (s[0] === '"') { G.texts = G.texts.filter(t => t.s !== s); const q = G.texts.filter(t => t.s[0] === '"'); if (q.length >= 3) G.texts.splice(G.texts.indexOf(q[0]), 1); } /* speech bubbles: a repeated line replaces itself, and three at most */
+function text(x, y, s, col = '#fff', size = 18, life = 1) { if (s[0] !== '"' && size < 24) { const sm = G.texts.filter(t => t.s[0] !== '"' && t.size < 24); if (sm.length >= 2 || sm.some(t => t.t < .7 && Math.abs(t.x - x) < 90 && Math.abs(t.y - y) < 34)) return; } /* small callouts: two at a time, never on top of each other */
+  if (s[0] === '"') { G.texts = G.texts.filter(t => t.s !== s); const q = G.texts.filter(t => t.s[0] === '"'); if (q.length >= 3) G.texts.splice(G.texts.indexOf(q[0]), 1); } /* speech bubbles: a repeated line replaces itself, and three at most */
   G.texts.push({ x, y, s, col, size, t: 0, life }); }
 // distance as the ring sees it: past RING_W the ring stops getting wider and becomes an upright oval
 // past the pond's width, more Ring still helps but less and less, up to RING_MAX: the oval stays clear of the Patience bar
@@ -3159,8 +3167,8 @@ function kill(e) {
   popStyle(e, big);
   if (e.kind === 'mirage') { text(e.x, e.y - 10, 'Mirage!', '#f08a4b', 18, .9); G.fx.push({ k: 'puff', x: e.x, y: e.y, vx: 0, vy: -20, t: 0, life: .4, col: '#ffe9b0', r: e.r * .7 }); return; }
   sfx('pop', e.elite || e.kind === 'boss'); if (e.kind === 'boss') buzz('HEAVY');
-  text(e.x, e.y - 10, e.kind === 'brick' ? 'CRUMBLE' : 'POP!', '#cb382e', 22, .8);
-  if (e.kind !== 'brick') { G.combo++; G.comboT = 2.2; G.comboBest = Math.max(G.comboBest, G.combo); G.joy = Math.min(1, G.joy + (e.elite ? .08 : .028)); if (G.combo % 5 === 0) { G.orbs.push(coinOrb(e, Math.min(5, Math.ceil(G.combo / 10)))); text(e.x, e.y - e.r - 34, `×${G.combo}!`, '#ecb23c', 20, .8); } } /* every fifth pop in a row pays a bonus coin */
+  if (e.elite) text(e.x, e.y - 10, 'POP!', '#cb382e', 22, .8); /* the burst says it for everything else */
+  if (e.kind !== 'brick') { G.combo++; G.comboT = 2.2; G.comboBest = Math.max(G.comboBest, G.combo); G.joy = Math.min(1, G.joy + (e.elite ? .08 : .028)); if (G.combo % 5 === 0) { G.orbs.push(coinOrb(e, Math.min(5, Math.ceil(G.combo / 10)))); } } /* every fifth pop in a row pays a bonus coin */
   if (e.elite && !G.chestDone && !G.room) dropChest(e);
   for (let i = 0; i < e.xp; i++) G.orbs.push({ k: 'xp', x: e.x + rnd(-14, 14), y: e.y + rnd(-14, 14), v: 1, z: 1, vz: rnd(120, 220), vx: rnd(-60, 60), vy: rnd(-30, 30), b: 0 });
   if (Math.random() < e.coin) G.orbs.push(coinOrb(e, (e.kind === 'boss' ? 40 : e.kind === 'tank' ? 3 : Math.random() < .3 ? 2 : 1) * (powerOn('magnet') ? 2 : 1)));
@@ -3527,7 +3535,7 @@ function update(dt) {
       if (hasBump(e)) { e.atkA = BUMP_DUR; G.pending.push({ at: G.t + BUMP_HIT, fn: () => { if (e.stun > 0) return; land(); for (let i = 0; i < fxN(4); i++) G.fx.push({ k: 'puff', x: (e.x + dad.x) / 2 + rnd(-8, 8), y: (e.y + dad.y) / 2 + rnd(-8, 8), vx: rnd(-70, 70), vy: rnd(-90, -10), t: 0, life: rnd(.25, .45), col: '#fbf3df', r: rnd(3, 6) }); } }); } // wind-up first: a stun in that beat stops the shove
       else land(); }
     e.x += e.kx * dt; e.y += e.ky * dt; const kd = Math.exp(-dt * 9); e.kx *= kd; e.ky *= kd;
-    if (FOES[e.kind] && !save.seenKinds.includes(e.kind) && inRing(e)) { save.seenKinds.push(e.kind); persist(); foeIntro(e.kind); }
+    if (FOES[e.kind] && !(save.foeShown || (save.foeShown = [])).includes(e.kind) && inRing(e)) { save.foeShown.push(e.kind); if (!save.seenKinds.includes(e.kind)) save.seenKinds.push(e.kind); persist(); foeIntro(e.kind); }
     if (e.kind === 'boss' && BOSSMOVE[e.id] && !save.seenBoss.includes(e.id) && inRing(e)) { save.seenBoss.push(e.id); persist(); }
     for (const o of G.enemies) if (o !== e) { const dd = dist(e, o), min = (e.r + o.r) * .8; if (dd < min && dd > 0) { const push = Math.min(min - dd, (min - dd) * 12 * dt); e.x += (e.x - o.x) / dd * push; e.y += (e.y - o.y) / dd * push; } }
   }
@@ -4915,7 +4923,8 @@ $('#challClose').onclick = () => { $('#challm').hidden = true; };
 $('#challRoom').onclick = () => { $('#challm').hidden = true; openRoom(); };
 $('#homeFoes').onclick = openFoes;
 $('#bigwhy').onclick = bigWhy;
-for (const t of document.querySelectorAll('.hubtog')) t.onclick = () => { const h = t.parentElement, on = !h.classList.contains('open'); h.classList.toggle('open', on); t.setAttribute('aria-expanded', on); sfx('book'); }; /* the side buttons fold into two drawers */
+$('#hubMore').onclick = () => { $('#hubm').hidden = false; sfx('book'); }; $('#hubClose').onclick = () => { $('#hubm').hidden = true; };
+$('#hubm').addEventListener('click', ev => { const b = ev.target.closest('.hubgrid .btn'); if (b && !b.classList.contains('locked')) $('#hubm').hidden = true; }, true); /* choosing a place closes the sheet first */
 function iris() { const el = $('#iris'); if (save.opt.calm) return; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); setTimeout(() => el.classList.remove('go'), 750); }
 // a friend who has just joined gets the whole screen for a moment
 function friendReveal(id) { const el = $('#reveal'), C = CHARS[id]; if (!C) return; el.querySelector('img').src = `assets/pet_${id}.webp`; el.querySelector('h2').textContent = C.name; el.querySelector('p').textContent = (CLASS[id] ? `${CLASS[id].em} ${CLASS[id].name}. ${CLASS[id].role}` : C.desc); el.hidden = false; sfx('win'); buzz('HEAVY'); say(`${C.name} joined the team!`); }
@@ -6117,7 +6126,7 @@ function whyBtn() { const b = $('#bigwhy'); if (!b) return; const v = G ? Math.r
 function playTick(dt) { if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) G.combo = 0; } if (G.beamCd > 0) G.beamCd -= dt; if (G.swipeCd > 0) G.swipeCd -= dt; whyBtn(); propTick(dt); powerTick(dt);
   for (const e of G.enemies) { if (e.spot > 0) e.spot -= dt; if (e.hp <= 0 || e.kind === 'boss' || e.bowlCd > G.t || Math.hypot(e.kx, e.ky) < 150) continue;
     for (const o of G.enemies) { if (o === e || o.hp <= 0 || o.kind === 'boss' || o.bowlCd > G.t || dist(o, e) > e.r + o.r) continue; o.kx += e.kx * .65; o.ky += e.ky * .65; e.kx *= .45; e.ky *= .45; e.bowlCd = o.bowlCd = G.t + .35; G.bowls = (G.bowls || 0) + 1;
-      for (let i = 0; i < fxN(3); i++) G.fx.push({ k: 'puff', x: (e.x + o.x) / 2, y: (e.y + o.y) / 2, vx: rnd(-60, 60), vy: rnd(-80, -10), t: 0, life: rnd(.25, .4), col: '#fbf3df', r: rnd(3, 6) }); if (Math.random() < .4) text(o.x, o.y - o.r - 14, 'BONK', '#fff', 15, .6);
+      for (let i = 0; i < fxN(3); i++) G.fx.push({ k: 'puff', x: (e.x + o.x) / 2, y: (e.y + o.y) / 2, vx: rnd(-60, 60), vy: rnd(-80, -10), t: 0, life: rnd(.25, .4), col: '#fbf3df', r: rnd(3, 6) });
       hurt(o, 5 + G.lv * 1.5, 0, { id: 'react', x: e.x, y: e.y }); break; } } }
 // ── one thing on every field to set off: tap it, swipe it, or knock a myth into it. It recharges, and each kind suits an element.
 const PROP_CD = 9, PROP_R = 100;
@@ -6166,8 +6175,8 @@ function drawPlay() { const d = G.dad;
   drawProps(); drawPower(); }
 cv.addEventListener('pointerdown', ev => {
   if (!G || G.over || G.cleared) return;
-  if (G.paused) return;
   if (!$('#foe').hidden) { foeNext(); return; } /* a tap anywhere closes the new-myth card */
+  if (G.paused) return;
   const [x, y] = fieldXY(ev); PTR = { x, y, cx: x, cy: y, t: performance.now(), id: ev.pointerId, swiped: false };
 });
 cv.addEventListener('pointermove', ev => { if (!PTR || PTR.id !== ev.pointerId || !G || G.paused) return; const [x, y] = fieldXY(ev); PTR.cx = x; PTR.cy = y;

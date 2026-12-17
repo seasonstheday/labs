@@ -25,7 +25,9 @@ const PROGRESSED = () => ({ unlocked: 12, cleared: [...Array(12).keys()], stars:
   coins: 2000, gems: 200, tix: 2, weapon: 'glass', chars: { dad: { own: true, xp: 900 }, webster: { own: true, xp: 900, star: 2 }, hopper: { own: true, xp: 900, star: 1 }, sparky: { own: true, xp: 900, star: 1 }, bumble: { own: true, xp: 300, star: 1 } },
   party: ['webster', 'hopper', 'sparky'], items: [], equip: {}, daily: { last: day, streak: 3 }, comics: ['0:in', '0:out', '1:in', '1:out', '2:in'] });
 
+const KINDS = ['normal', 'fast', 'tank', 'splitter', 'dasher', 'swarm', 'hardcover', 'flyer', 'gossip', 'healer', 'rumour', 'pelter', 'caster'];
 async function open(save) {
+  if (save && !('foeShown' in save)) save = { ...save, foeShown: KINDS }; /* a seeded player has read the new-myth cards, unless the test is about them */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   // the save goes in before the game's own code runs, so a first empty load can't save over it
@@ -58,8 +60,8 @@ async function test(name, fn) {
 }
 const expect = (c, what) => { if (!c) throw new Error('expected ' + what); };
 
-// the home screen's side buttons sit in two drawers: open the drawer through its own button, then tap
-const hub = async (p, id) => { const tog = await p.evaluate(id => { const h = document.querySelector(id).parentElement; return h.classList.contains('open') ? null : '#' + h.querySelector('.hubtog').id; }, id); if (tog) { await p.click(tog); await p.waitForTimeout(450); } await p.click(id); };
+// the home screen's side places live in the More sheet: open it through its own button, then tap
+const hub = async (p, id) => { if (await p.evaluate(() => document.querySelector('#hubm').hidden)) { await p.click('#hubMore'); await p.waitForTimeout(500); } await p.click(id); };
 await test('a brand-new player: home, then the prologue', async () => {
   const { p, errs, close } = await open(null);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#tabbar [data-tab]')].filter(b => !b.hidden && !b.classList.contains('locked')).map(b => b.dataset.tab).join(','));
@@ -401,9 +403,9 @@ await test('on a tilted arena no myth walks in over the far scenery; some step o
   await close(); return errs;
 });
 await test('Myth Spotter: a card on first sight, a gallery on the home screen, gems for a new card', async () => {
-  const { p, errs, close } = await open({ ...PROGRESSED(), gems: 10, seenKinds: ['normal'], foeGot: [] });
-  expect(await p.isVisible('#homeFoes') && await p.evaluate(() => !document.querySelector('#foeDot').hidden), 'the Spotter button shows a dot for a new card');
-  await p.click('#homeFoes'); await p.waitForTimeout(300);
+  const { p, errs, close } = await open({ ...PROGRESSED(), gems: 10, seenKinds: ['normal'], foeShown: ['normal'], foeGot: [] });
+  expect(await p.evaluate(() => !document.querySelector('#foeDot').hidden && getComputedStyle(document.querySelector('#hubMore .tdot')).display !== 'none'), 'a new card puts a dot on the Spotter, and on More');
+  await hub(p, '#homeFoes'); await p.waitForTimeout(300);
   expect(await p.evaluate(() => document.querySelectorAll('#pickList .foec').length === Object.keys(dbg.FOES).length + dbg.bossIds().length && document.querySelectorAll('#pickList [data-foe]').length === 1), 'every kind has a tile; only met ones open');
   await p.click('[data-foe="normal"]'); await p.waitForTimeout(200);
   expect(await p.evaluate(() => dbg.save.gems === 15 && dbg.save.foeGot.includes('normal') && !!document.querySelector('#foeDetail .foecard')), 'opening a new card pays 5 gems and shows it');
@@ -515,14 +517,14 @@ await test('element weak spots: every kind has one, the right element hits harde
   expect(/Can't stand\s*Water/.test(await p.textContent('#foeDetail')), 'the card names the weak element'); await close(); return errs;
 });
 await test('pop-ups close on a tap, and speech bubbles do not pile up', async () => {
-  const { p, errs, close } = await open({ ...PROGRESSED(), seenKinds: [] });
+  const { p, errs, close } = await open({ ...PROGRESSED(), seenKinds: [], foeShown: [] });
   await p.evaluate(() => { document.querySelectorAll('.modal').forEach(m => m.hidden = true); dbg.startGame(1); }); await p.waitForTimeout(1000);
   await p.evaluate(() => { document.querySelectorAll('.modal').forEach(m => m.hidden = true); const G = dbg.G; G.paused = false; G.toSpawn = []; G.breakT = 9999; dbg.foeIntro('normal'); dbg.foeIntro('tank'); });
-  expect(await p.isVisible('#foe') && /Loose Page/.test(await p.textContent('#foe')), 'the new-myth card shows');
+  expect(await p.isVisible('#foe') && /Loose Page/.test(await p.textContent('#foe')), 'the new-myth card shows'); expect(await p.evaluate(() => dbg.G.paused), 'and the game waits while it is up');
   await p.click('#foe'); await p.waitForTimeout(150);
   expect(await p.isVisible('#foe') && /Heavy Backpack/.test(await p.textContent('#foe')), 'a tap on the card moves to the next one');
-  await p.click('#c', { position: { x: 60, y: 300 } }); await p.waitForTimeout(150);
-  expect(!(await p.isVisible('#foe')), 'a tap on the field closes the card');
+  await p.click('#c', { position: { x: 60, y: 540 } }); await p.waitForTimeout(150);
+  expect(!(await p.isVisible('#foe')) && await p.evaluate(() => !dbg.G.paused), 'a tap on the field closes the card');
   for (let i = 0; i < 8; i++) await p.click('#c', { position: { x: 40 + i * 30, y: 300 } });
   expect(await p.evaluate(() => dbg.G.texts.filter(t => t.s[0] === '"').length <= 3), 'tapping many times leaves at most three speech bubbles');
   await p.evaluate(() => dbg.toast(dbg.MYTHS[Object.keys(dbg.MYTHS)[0]])); await p.waitForTimeout(100); await p.click('#toast'); await p.waitForTimeout(100);
@@ -568,9 +570,12 @@ await test('the clear screen: a bonus card to flip, the combo pays, and what is 
 await test('motion and menus: drawers on home, a talking face in the story, a friend reveal', async () => {
   const { p, errs, close } = await open({ ...PROGRESSED(), comics: [] });
   await p.evaluate(() => document.querySelectorAll('.modal').forEach(m => m.hidden = true));
-  expect(!(await p.isVisible('#hubPatrol')) && await p.isVisible('#hubMoreL'), 'the side buttons start folded away');
-  await p.click('#hubMoreL'); await p.waitForTimeout(450); expect(await p.isVisible('#hubPatrol') && !(await p.isVisible('#hubChall')), 'a drawer opens its own three buttons');
-  await p.click('#hubMoreL'); await p.waitForTimeout(200); expect(!(await p.isVisible('#hubPatrol')), 'and folds away again');
+  expect(!(await p.isVisible('#hubPatrol')) && await p.isVisible('#hubMore'), 'the side places start out of the way');
+  await p.click('#hubMore'); await p.waitForTimeout(500); expect(await p.isVisible('#hubPatrol') && await p.isVisible('#hubCup') && await p.isVisible('#homeMissions'), 'More opens a sheet with every place');
+  await p.click('#hubClose'); await p.waitForTimeout(150); expect(!(await p.isVisible('#hubPatrol')), 'and the sheet closes');
+  const lay = await p.evaluate(() => { const r = q => { const e = document.querySelector(q); return e && !e.hidden ? e.getBoundingClientRect() : null; }, hit = (a, b) => a && b && a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+    const w = r('#title .wallet'), c = r('#title .corner-r'), m = r('#monthPill'), ev = r('#evBtn'), more = r('#hubMore'), play = r('#quickPlay'); return { top: hit(w, c), pills: hit(m, ev), more: hit(more, m) || hit(more, ev), play: hit(m, play) }; });
+  expect(!lay.top && !lay.pills && !lay.more && !lay.play, 'nothing on the home screen overlaps: ' + JSON.stringify(lay));
   await p.evaluate(() => dbg.startGame(10)); await p.waitForTimeout(900);
   expect(await p.isVisible('#comicm') && await p.evaluate(() => !!document.querySelector('#strip .sline.now')), 'the story line on screen is marked as the current one');
   await p.evaluate(() => { document.querySelectorAll('.modal').forEach(m => m.hidden = true); dbg.friendReveal('hopper'); }); await p.waitForTimeout(300);
